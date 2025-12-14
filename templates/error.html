@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Erreur{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center;">
+    <h1 style="color: #dc3545;">❌ Erreur</h1>
+    <p style="font-size: 1.2rem; margin: 2rem 0; color: #666; white-space: pre-line;">{{ error }}</p>
+    
+    <div style="background: #fff3cd; padding: 1rem; border-radius: 5px; margin: 2rem 0; text-align: left;">
+        <p><strong>💡 Suggestions:</strong></p>
+        <ul style="margin-top: 1rem; line-height: 2;">
+            <li>Vérifiez que votre serveur API est en cours d'exécution</li>
+            <li>Vérifiez l'URL de l'API dans app.py (actuellement configurée)</li>
+            <li>Vérifiez que le port est correct et disponible</li>
+            <li>Testez l'API directement avec curl ou Postman</li>
+            <li>Consultez les logs de votre serveur API</li>
+        </ul>
+    </div>
+    
+    <div style="background: #d1ecf1; padding: 1rem; border-radius: 5px; margin: 2rem 0; text-align: left;">
+        <p><strong>🔧 Commandes de test:</strong></p>
+        <pre style="background: white; padding: 1rem; border-radius: 5px; overflow-x: auto; margin-top: 1rem;">
+curl -X POST http://localhost:5000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"HighBP":0,"HighChol":0,"CholCheck":1,"BMI":25.5,"Smoker":0,"Stroke":0,"HeartDiseaseorAttack":0,"PhysActivity":1,"Fruits":1,"Veggies":1,"HvyAlcoholConsump":0,"AnyHealthcare":1,"NoDocbcCost":0,"GenHlth":3,"MentHlth":0,"PhysHlth":0,"DiffWalk":0,"Sex":1,"Age":50,"Education":4,"Income":5}'
+        </pre>
+    </div>
+    
+    <a href="{{ url_for('models2') }}" class="btn">Retour au formulaire</a>
+</div>
+{% endblock %}

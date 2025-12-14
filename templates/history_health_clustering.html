@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Historique - Health Clustering{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: #667eea;"><i class="fas fa-history"></i> Historique des Prédictions Health Clustering</h1>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{{ url_for('models5') }}" class="btn">
+            <i class="fas fa-plus"></i> Nouvelle Analyse
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <h1 style="text-align: center; color: #667eea;"><i class="fas fa-chart-bar"></i> Historique des Prédictions</h1>
+    
+    <!-- Statistiques -->
+    {% if stats %}
+    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin: 2rem 0;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.total }}</h3>
+            <p>Total</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.cluster_0 }}</h3>
+            <p>Seniors Stables</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.cluster_1 }}</h3>
+            <p>Seniors Coûteux</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.cluster_2 }}</h3>
+            <p>Adults Équilibrés</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.cluster_3 }}</h3>
+            <p>Adults Coûteux</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Tableau d'historique -->
+    {% if clusterings %}
+    <div style="overflow-x: auto; margin-top: 2rem;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Âge</th>
+                    <th>Genre</th>
+                    <th>Contribution Annuelle</th>
+                    <th>Réclamations Annuelles</th>
+                    <th>Unités Total</th>
+                    <th>Adhérence</th>
+                    <th>Cluster</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for clustering in clusterings %}
+                <tr>
+                    <td><strong>#{{ clustering.id }}</strong></td>
+                    <td>{{ clustering.date }}</td>
+                    <td>{{ "%.0f"|format(clustering.AGE) }} ans</td>
+                    <td>{{ "Homme" if clustering.GENDER_M == "1" or clustering.GENDER_M == 1 else "Femme" }}</td>
+                    <td>{{ "%.2f"|format(clustering.ANNUALCONTRIBUTION) }}</td>
+                    <td>{{ "%.2f"|format(clustering.ANNUALCLAIMAMOUNT) }}</td>
+                    <td>{{ "%.0f"|format(clustering.UNITSTOTAL) }}</td>
+                    <td>
+                        <span style="
+                            {% if clustering.ADHERENCE == "1" or clustering.ADHERENCE == 1 %}
+                                background-color: #10b981;
+                                color: white;
+                            {% else %}
+                                background-color: #ef4444;
+                                color: white;
+                            {% endif %}
+                            padding: 0.3rem 0.8rem;
+                            border-radius: 15px;
+                            font-weight: 600;
+                            font-size: 0.85rem;
+                            display: inline-block;
+                        ">
+                            {{ "Oui" if clustering.ADHERENCE == "1" or clustering.ADHERENCE == 1 else "Non" }}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="
+                            {% if clustering.cluster == 0 %}
+                                background-color: #10b981;
+                            {% elif clustering.cluster == 1 %}
+                                background-color: #ef4444;
+                            {% elif clustering.cluster == 2 %}
+                                background-color: #4facfe;
+                            {% else %}
+                                background-color: #f59e0b;
+                            {% endif %}
+                            color: white;
+                            padding: 0.4rem 1rem;
+                            border-radius: 20px;
+                            font-weight: 600;
+                            display: inline-block;
+                        ">
+                            {{ clustering.cluster_name }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="#" onclick="showDetails({{ clustering.id }})" 
+                           style="color: #667eea; text-decoration: none; font-weight: 600;">
+                            <i class="fas fa-eye"></i> Voir
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem; color: #64748b;">
+        <i class="fas fa-inbox" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+        <p style="font-size: 1.2rem;">Aucune prédiction enregistrée pour le moment.</p>
+        <a href="{{ url_for('models5') }}" class="btn" style="margin-top: 1rem;">
+            <i class="fas fa-plus"></i> Faire une première prédiction
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal pour afficher les détails -->
+<div id="detailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+    <div style="background: white; padding: 2rem; border-radius: 20px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative;">
+        <button onclick="closeModal()" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+        <h2 style="color: #667eea; margin-bottom: 1.5rem;"><i class="fas fa-info-circle"></i> Détails de la Prédiction</h2>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<script>
+const clusteringsData = {{ clusterings | tojson }};
+
+function getClusterColor(cluster) {
+    const colors = {
+        0: '#10b981',
+        1: '#ef4444',
+        2: '#4facfe',
+        3: '#f59e0b'
+    };
+    return colors[cluster] || '#667eea';
+}
+
+function showDetails(id) {
+    // Trouver les données de cette prédiction
+    const clustering = clusteringsData.find(c => c.id === id);
+    
+    if (!clustering) return;
+    
+    // Construire le contenu du modal
+    const content = `
+        <div style="display: grid; gap: 1rem;">
+            <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px;">
+                <strong>ID:</strong> #${clustering.id}
+            </div>
+            <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px;">
+                <strong>Date:</strong> ${clustering.date}
+            </div>
+            <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px;">
+                <strong>Cluster:</strong> 
+                <span style="
+                    background-color: ${getClusterColor(clustering.cluster)};
+                    color: white;
+                    padding: 0.3rem 0.8rem;
+                    border-radius: 15px;
+                    font-weight: 600;
+                    margin-left: 0.5rem;
+                ">${clustering.cluster_name}</span>
+            </div>
+            <h3 style="color: #667eea; margin-top: 1rem;">Variables Numériques</h3>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Âge:</strong> ${parseFloat(clustering.AGE).toFixed(0)} ans
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Contribution Annuelle:</strong> ${parseFloat(clustering.ANNUALCONTRIBUTION).toFixed(2)}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Réclamations Annuelles:</strong> ${parseFloat(clustering.ANNUALCLAIMAMOUNT).toFixed(2)}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Unités Total:</strong> ${parseFloat(clustering.UNITSTOTAL).toFixed(0)}
+                </div>
+            </div>
+            <h3 style="color: #667eea; margin-top: 1rem;">Variables Catégorielles</h3>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Genre:</strong> ${(clustering.GENDER_M == "1" || clustering.GENDER_M == 1) ? "Homme" : "Femme"}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Adhérence:</strong> ${(clustering.ADHERENCE == "1" || clustering.ADHERENCE == 1) ? "Oui" : "Non"}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Schème Medium:</strong> ${(clustering.SCHEMETYPE_MEDIUM == "1" || clustering.SCHEMETYPE_MEDIUM == 1) ? "Oui" : "Non"}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Schème Premium:</strong> ${(clustering.SCHEMETYPE_PREMIUM == "1" || clustering.SCHEMETYPE_PREMIUM == 1) ? "Oui" : "Non"}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Hypertension:</strong> ${(clustering.DIAGNOSIS_HYPERTENSION == "1" || clustering.DIAGNOSIS_HYPERTENSION == 1) ? "Oui" : "Non"}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Couverture Standard:</strong> ${(clustering.COVERTYPE_STANDARD == "1" || clustering.COVERTYPE_STANDARD == 1) ? "Oui" : "Non"}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Pas de Comorbidité:</strong> ${(clustering.COMORBIDITY_NO_COMORBIDITY == "1" || clustering.COMORBIDITY_NO_COMORBIDITY == 1) ? "Oui" : "Non"}
+                </div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px;">
+                    <strong>Pas de Complication:</strong> ${(clustering.COMPLICATIONDEVELOPMENT_NO_COMPLICATION == "1" || clustering.COMPLICATIONDEVELOPMENT_NO_COMPLICATION == 1) ? "Oui" : "Non"}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('modalContent').innerHTML = content;
+    document.getElementById('detailModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('detailModal').style.display = 'none';
+}
+
+// Fermer le modal en cliquant en dehors
+document.getElementById('detailModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+</script>
+{% endblock %}

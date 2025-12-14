@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Modèle 3 - Prédiction Maladie Cardiaque{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: #667eea;">❤️ Prédiction du Risque de Maladie Cardiaque</h1>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{{ url_for('dashboard_heart') }}" class="btn" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <a href="{{ url_for('history_heart') }}" class="btn" style="background: linear-gradient(135deg, #6c757d, #495057);">
+            <i class="fas fa-history"></i> Historique
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <form action="{{ url_for('predict_heart') }}" method="POST">
+        <h2>📋 Informations Générales</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="Age_Category">Catégorie d'âge:</label>
+                <select id="Age_Category" name="Age_Category" required>
+                    <option value="18-24">18-24 ans</option>
+                    <option value="25-29">25-29 ans</option>
+                    <option value="30-34">30-34 ans</option>
+                    <option value="35-39">35-39 ans</option>
+                    <option value="40-44">40-44 ans</option>
+                    <option value="45-49">45-49 ans</option>
+                    <option value="50-54">50-54 ans</option>
+                    <option value="55-59" selected>55-59 ans</option>
+                    <option value="60-64">60-64 ans</option>
+                    <option value="65-69">65-69 ans</option>
+                    <option value="70-74">70-74 ans</option>
+                    <option value="75-79">75-79 ans</option>
+                    <option value="80+">80+ ans</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Sex">Sexe:</label>
+                <select id="Sex" name="Sex" required>
+                    <option value="Female">Femme</option>
+                    <option value="Male">Homme</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Height_(cm)">Taille (cm):</label>
+                <input type="number" step="0.1" id="Height_(cm)" name="Height_(cm)" required min="100" max="250" value="170">
+            </div>
+            
+            <div class="form-group">
+                <label for="Weight_(kg)">Poids (kg):</label>
+                <input type="number" step="0.1" id="Weight_(kg)" name="Weight_(kg)" required min="30" max="300" value="75">
+            </div>
+            
+            <div class="form-group">
+                <label for="BMI">IMC (Body Mass Index):</label>
+                <input type="number" step="0.01" id="BMI" name="BMI" required min="10" max="70" value="25.5">
+            </div>
+        </div>
+        
+        <h2>🏥 Santé Générale</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="General_Health">État de santé général:</label>
+                <select id="General_Health" name="General_Health" required>
+                    <option value="Excellent">Excellent</option>
+                    <option value="Very Good">Très bon</option>
+                    <option value="Good" selected>Bon</option>
+                    <option value="Fair">Moyen</option>
+                    <option value="Poor">Mauvais</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Checkup">Dernier contrôle médical:</label>
+                <select id="Checkup" name="Checkup" required>
+                    <option value="Within the past year" selected>Moins d'un an</option>
+                    <option value="Within the past 2 years">1-2 ans</option>
+                    <option value="Within the past 5 years">2-5 ans</option>
+                    <option value="5 or more years ago">Plus de 5 ans</option>
+                    <option value="Never">Jamais</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Exercise">Activité physique régulière:</label>
+                <select id="Exercise" name="Exercise" required>
+                    <option value="Yes" selected>Oui</option>
+                    <option value="No">Non</option>
+                </select>
+            </div>
+        </div>
+        
+        <h2>🏥 Conditions Médicales Existantes</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="Diabetes">Diabète:</label>
+                <select id="Diabetes" name="Diabetes" required>
+                    <option value="No" selected>Non</option>
+                    <option value="Yes">Oui</option>
+                    <option value="No, pre-diabetes or borderline diabetes">Pré-diabète</option>
+                    <option value="Yes, but female told only during pregnancy">Oui (grossesse uniquement)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Arthritis">Arthrite:</label>
+                <select id="Arthritis" name="Arthritis" required>
+                    <option value="No" selected>Non</option>
+                    <option value="Yes">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Skin_Cancer">Cancer de la peau:</label>
+                <select id="Skin_Cancer" name="Skin_Cancer" required>
+                    <option value="No" selected>Non</option>
+                    <option value="Yes">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Other_Cancer">Autre cancer:</label>
+                <select id="Other_Cancer" name="Other_Cancer" required>
+                    <option value="No" selected>Non</option>
+                    <option value="Yes">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Depression">Dépression:</label>
+                <select id="Depression" name="Depression" required>
+                    <option value="No" selected>Non</option>
+                    <option value="Yes">Oui</option>
+                </select>
+            </div>
+        </div>
+        
+        <h2>💪 Style de Vie</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="Smoking_History">Historique de tabagisme:</label>
+                <select id="Smoking_History" name="Smoking_History" required>
+                    <option value="No" selected>Non</option>
+                    <option value="Yes">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Alcohol_Consumption">Consommation d'alcool (verres/mois):</label>
+                <input type="number" step="0.1" id="Alcohol_Consumption" name="Alcohol_Consumption" required min="0" max="100" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label for="Fruit_Consumption">Consommation de fruits (portions/mois):</label>
+                <input type="number" step="0.1" id="Fruit_Consumption" name="Fruit_Consumption" required min="0" max="120" value="30">
+            </div>
+            
+            <div class="form-group">
+                <label for="Green_Vegetables_Consumption">Consommation de légumes verts (portions/mois):</label>
+                <input type="number" step="0.1" id="Green_Vegetables_Consumption" name="Green_Vegetables_Consumption" required min="0" max="120" value="16">
+            </div>
+            
+            <div class="form-group">
+                <label for="FriedPotato_Consumption">Consommation de frites (portions/mois):</label>
+                <input type="number" step="0.1" id="FriedPotato_Consumption" name="FriedPotato_Consumption" required min="0" max="120" value="4">
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <button type="submit" class="btn" style="font-size: 1.2rem; padding: 1rem 3rem;">❤️ Analyser le Risque Cardiaque</button>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="margin-top: 2rem; text-align: center;">
+    <h3>📜 Historique des Prédictions</h3>
+    <a href="{{ url_for('history_heart') }}" class="btn">Voir l'historique</a>
+</div>
+{% endblock %}

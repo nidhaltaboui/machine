@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+
+{% block title %}Modèle 4 - K-Prototypes{% endblock %}
+
+{% block content %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 3rem 2rem;
+        border-radius: 20px;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    }
+    
+    .hero-section h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+    
+    .hero-section p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+    
+    .form-container {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+    
+    .input-group {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .input-group:hover {
+        background: #fff;
+        border-color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+    }
+    
+    .input-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.75rem;
+        font-size: 1rem;
+    }
+    
+    .input-group label .icon {
+        font-size: 1.5rem;
+    }
+    
+    .form-select {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+        cursor: pointer;
+    }
+    
+    .form-select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .slider-container {
+        margin-top: 1rem;
+    }
+    
+    .slider-value {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-left: 0.5rem;
+    }
+    
+    input[type="range"] {
+        width: 100%;
+        height: 8px;
+        background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #ef4444 100%);
+        border-radius: 10px;
+        outline: none;
+        margin-top: 0.5rem;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        background: white;
+        border: 3px solid #667eea;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .slider-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        font-size: 0.75rem;
+        color: #718096;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        margin-top: 2rem;
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+    }
+    
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+    
+    .results-container {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-top: 2rem;
+        animation: slideIn 0.5s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .result-card {
+        padding: 2rem;
+        border-radius: 15px;
+        border-left: 5px solid;
+        margin-bottom: 1.5rem;
+    }
+    
+    .result-header {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .result-description {
+        color: #4a5568;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    
+    .stat-box {
+        background: #f7fafc;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+    }
+    
+    .stat-label {
+        color: #718096;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+    
+    .risk-indicator {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        border-radius: 15px;
+    }
+    
+    .risk-bar-container {
+        height: 40px;
+        background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #ef4444 100%);
+        border-radius: 20px;
+        position: relative;
+        margin: 1.5rem 0;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .risk-marker {
+        position: absolute;
+        top: -10px;
+        width: 4px;
+        height: 60px;
+        background: #1a202c;
+        border-radius: 2px;
+        transition: left 0.5s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    
+    .risk-marker::after {
+        content: '▼';
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #1a202c;
+        font-size: 1.5rem;
+    }
+    
+    .risk-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+    
+    .recommendation-box {
+        background: linear-gradient(135deg, #edf2f7 0%, #e6fffa 100%);
+        border-left: 4px solid #38b2ac;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-top: 1.5rem;
+    }
+    
+    .recommendation-box h4 {
+        color: #234e52;
+        margin-bottom: 0.75rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+    
+    .recommendation-box p {
+        color: #2c7a7b;
+        line-height: 1.6;
+    }
+    
+    .loading {
+        text-align: center;
+        padding: 3rem;
+    }
+    
+    .spinner {
+        border: 4px solid #f3f4f6;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .placeholder {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #a0aec0;
+    }
+    
+    .placeholder svg {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 1.5rem;
+        opacity: 0.4;
+    }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="hero-section" style="flex: 1; margin-right: 1rem;">
+        <h1>🔬 Modèle K-Prototypes</h1>
+        <p>Analyse avancée avec variables mixtes pour la prédiction du diabète</p>
+    </div>
+    <div>
+        <a href="{{ url_for('history_segmentation') }}" class="btn" style="background: linear-gradient(135deg, #f093fb, #f5576c); text-decoration: none; display: inline-block;">
+            <i class="fas fa-history"></i> Historique
+        </a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem;">
+    <div>
+        <div class="form-container">
+            <h2 style="margin-bottom: 2rem; color: #2d3748;">📋 Informations Patient</h2>
+            
+            <form id="kprototypeForm">
+                <div class="input-group">
+                    <label>
+                        <span class="icon">💓</span>
+                        Hypertension artérielle
+                    </label>
+                    <select name="HighBP" class="form-select">
+                        <option value="0">Non</option>
+                        <option value="1">Oui</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <span class="icon">🩸</span>
+                        Cholestérol élevé
+                    </label>
+                    <select name="HighChol" class="form-select">
+                        <option value="0">Non</option>
+                        <option value="1">Oui</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <span class="icon">⚖️</span>
+                        Indice de Masse Corporelle (IMC)
+                        <span class="slider-value" id="bmiValue">25</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" name="BMI" min="15" max="50" value="25" step="0.5"
+                               oninput="updateBMI(this.value)">
+                        <div class="slider-labels">
+                            <span>15 (Sous-poids)</span>
+                            <span>25 (Normal)</span>
+                            <span>50 (Obésité)</span>
+                        </div>
+                        <div id="bmiCategory" style="text-align: center; margin-top: 0.5rem; font-weight: 600;"></div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <span class="icon">🚬</span>
+                        Statut tabagique
+                    </label>
+                    <select name="Smoker" class="form-select">
+                        <option value="0">Non-fumeur</option>
+                        <option value="1">Fumeur</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <span class="icon">🍺</span>
+                        Consommation excessive d'alcool
+                    </label>
+                    <select name="HvyAlcoholConsump" class="form-select">
+                        <option value="0">Non</option>
+                        <option value="1">Oui</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <span class="icon">❤️</span>
+                        Antécédents cardiaques
+                    </label>
+                    <select name="HeartDiseaseorAttack" class="form-select">
+                        <option value="0">Aucun</option>
+                        <option value="1">Maladie cardiaque ou crise cardiaque</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <span class="icon">🏃</span>
+                        État de santé général
+                        <span class="slider-value" id="genhlthValue">3</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" name="GenHlth" min="1" max="5" value="3"
+                               oninput="document.getElementById('genhlthValue').textContent=this.value">
+                        <div class="slider-labels">
+                            <span>1 (Excellent)</span>
+                            <span>3 (Moyen)</span>
+                            <span>5 (Mauvais)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    🔍 Analyser le Profil de Risque
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <div id="placeholder" class="placeholder">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                </path>
+            </svg>
+            <h3 style="color: #4a5568; margin-bottom: 0.5rem;">En attente d'analyse</h3>
+            <p>Remplissez le formulaire pour obtenir une évaluation complète du risque de diabète</p>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <h3 style="color: #4a5568;">Analyse en cours...</h3>
+            <p style="color: #718096;">Calcul du profil de risque avec K-Prototypes</p>
+        </div>
+
+        <div id="results" class="results-container" style="display: none;">
+            <div id="resultCard" class="result-card">
+                <div class="result-header" id="clusterName"></div>
+                <p class="result-description" id="clusterDesc"></p>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Score de Risque</div>
+                        <div class="stat-value" id="riskScore">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Risque Diabète</div>
+                        <div class="stat-value" id="diabetesRisk" style="color: #ef4444;">0%</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Cluster Assigné</div>
+                        <div class="stat-value" id="clusterNum">-</div>
+                    </div>
+                </div>
+
+                <div class="risk-indicator">
+                    <h4 style="margin-bottom: 1rem; color: #2d3748; font-weight: 700;">
+                        📊 Indicateur de Risque
+                    </h4>
+                    <div class="risk-bar-container">
+                        <div class="risk-marker" id="riskMarker"></div>
+                    </div>
+                    <div class="risk-labels">
+                        <span style="color: #10b981;">Faible (0-10%)</span>
+                        <span style="color: #f59e0b;">Modéré (10-20%)</span>
+                        <span style="color: #ef4444;">Élevé (20%+)</span>
+                    </div>
+                </div>
+
+                <div class="recommendation-box">
+                    <h4>💡 Recommandation Médicale</h4>
+                    <p id="recommendation"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateBMI(value) {
+    document.getElementById('bmiValue').textContent = value;
+    const bmiCat = document.getElementById('bmiCategory');
+    
+    if (value < 18.5) {
+        bmiCat.textContent = '📉 Sous-poids';
+        bmiCat.style.color = '#3b82f6';
+    } else if (value < 25) {
+        bmiCat.textContent = '✅ Poids normal';
+        bmiCat.style.color = '#10b981';
+    } else if (value < 30) {
+        bmiCat.textContent = '⚠️ Surpoids';
+        bmiCat.style.color = '#f59e0b';
+    } else {
+        bmiCat.textContent = '🚨 Obésité';
+        bmiCat.style.color = '#ef4444';
+    }
+}
+
+// Initialiser BMI
+updateBMI(25);
+
+document.getElementById('kprototypeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Afficher loading
+    document.getElementById('placeholder').style.display = 'none';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData);
+    
+    try {
+        const response = await fetch('/predict_diabetes', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Masquer loading
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            // Remplir les résultats
+            const card = document.getElementById('resultCard');
+            card.style.backgroundColor = result.color + '15';
+            card.style.borderLeftColor = result.color;
+            
+            document.getElementById('clusterName').textContent = result.cluster_name;
+            document.getElementById('clusterName').style.color = result.color;
+            
+            // Description selon le cluster
+            const descriptions = {
+                0: "Profil à haut risque avec comorbidités multiples. Une surveillance médicale urgente est recommandée.",
+                1: "Profil de risque modéré. L'adoption d'un mode de vie plus sain est conseillée.",
+                2: "Profil sain avec faible risque. Continuez vos bonnes habitudes de vie."
+            };
+            document.getElementById('clusterDesc').textContent = descriptions[result.cluster] || '';
+            
+            document.getElementById('riskScore').textContent = result.risk_score || '0';
+            document.getElementById('diabetesRisk').textContent = result.diabetes_risk + '%';
+            document.getElementById('clusterNum').textContent = result.cluster;
+            
+            // Positionner le marqueur de risque
+            const markerPos = Math.min((result.diabetes_risk / 30) * 100, 100);
+            document.getElementById('riskMarker').style.left = markerPos + '%';
+            
+            // Recommandation
+            let recommendation = '';
+            if (result.diabetes_risk > 20) {
+                recommendation = "Consultez rapidement votre médecin pour un bilan complet. Un suivi médical régulier et des modifications du mode de vie sont fortement recommandés.";
+            } else if (result.diabetes_risk > 10) {
+                recommendation = "Adoptez un mode de vie plus sain : activité physique régulière (150 min/semaine), alimentation équilibrée, gestion du stress et du poids.";
+            } else {
+                recommendation = "Maintenez vos bonnes habitudes de vie et continuez un suivi médical préventif annuel.";
+            }
+            document.getElementById('recommendation').textContent = recommendation;
+            
+            // Scroll vers les résultats
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+            alert('Erreur: ' + (result.error || 'Erreur inconnue'));
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('placeholder').style.display = 'block';
+        }
+    } catch (error) {
+        alert('Erreur de connexion: ' + error);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('placeholder').style.display = 'block';
+    }
+});
+</script>
+{% endblock %}
+

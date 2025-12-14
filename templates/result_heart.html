@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Résultat - Prédiction Maladie Cardiaque{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="text-align: center; color: #667eea;">✅ Résultat de l'Analyse Cardiaque</h1>
+    
+    <div style="margin: 2rem 0; padding: 2rem; background: #f8f9fa; border-radius: 10px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="font-size: 2.5rem; 
+                {% if prediction.heart_status == 'Risque de maladie cardiaque' %}
+                    color: #dc3545;
+                {% else %}
+                    color: #28a745;
+                {% endif %}">
+                {{ prediction.heart_status }}
+            </h2>
+            <p style="font-size: 1.2rem; color: #666; margin-top: 1rem;">
+                Valeur de prédiction: {{ prediction.prediction_value }}
+                {% if prediction.prediction_value == 0 %}
+                    (Pas de risque détecté)
+                {% elif prediction.prediction_value == 1 %}
+                    (Risque détecté)
+                {% endif %}
+            </p>
+            {% if prediction.probability %}
+            <p style="font-size: 1rem; color: #666;">
+                Probabilité: {{ prediction.probability }}
+            </p>
+            {% endif %}
+            <span class="status-badge status-{{ prediction.status_color }}">
+                Risque {{ prediction.risk_level }}
+            </span>
+        </div>
+        
+        <div style="background: white; padding: 2rem; border-radius: 10px; margin-top: 2rem;">
+            <h3>📊 Détails de l'Analyse:</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1rem;">
+                <div>
+                    <h4 style="color: #667eea;">Informations Générales</h4>
+                    <ul style="line-height: 2;">
+                        <li><strong>Âge:</strong> {{ prediction.data.Age_Category }}</li>
+                        <li><strong>Sexe:</strong> {{ prediction.data.Sex }}</li>
+                        <li><strong>Taille:</strong> {{ prediction.data['Height_(cm)'] }} cm</li>
+                        <li><strong>Poids:</strong> {{ prediction.data['Weight_(kg)'] }} kg</li>
+                        <li><strong>IMC:</strong> {{ prediction.data.BMI }}</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 style="color: #667eea;">Santé Générale</h4>
+                    <ul style="line-height: 2;">
+                        <li><strong>État général:</strong> {{ prediction.data.General_Health }}</li>
+                        <li><strong>Dernier contrôle:</strong> {{ prediction.data.Checkup }}</li>
+                        <li><strong>Activité physique:</strong> {{ prediction.data.Exercise }}</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 style="color: #667eea;">Conditions Médicales</h4>
+                    <ul style="line-height: 2;">
+                        <li><strong>Diabète:</strong> {{ prediction.data.Diabetes }}</li>
+                        <li><strong>Arthrite:</strong> {{ prediction.data.Arthritis }}</li>
+                        <li><strong>Cancer peau:</strong> {{ prediction.data.Skin_Cancer }}</li>
+                        <li><strong>Autre cancer:</strong> {{ prediction.data.Other_Cancer }}</li>
+                        <li><strong>Dépression:</strong> {{ prediction.data.Depression }}</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e0e0e0;">
+                <h4 style="color: #667eea;">Style de Vie</h4>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1rem;">
+                    <div>
+                        <ul style="line-height: 2;">
+                            <li><strong>Historique tabac:</strong> {{ prediction.data.Smoking_History }}</li>
+                            <li><strong>Alcool:</strong> {{ prediction.data.Alcohol_Consumption }} verres/mois</li>
+                            <li><strong>Fruits:</strong> {{ prediction.data.Fruit_Consumption }} portions/mois</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <ul style="line-height: 2;">
+                            <li><strong>Légumes verts:</strong> {{ prediction.data.Green_Vegetables_Consumption }} portions/mois</li>
+                            <li><strong>Frites:</strong> {{ prediction.data.FriedPotato_Consumption }} portions/mois</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid #e0e0e0;">
+                <p><strong>Date de l'analyse:</strong> {{ prediction.date }}</p>
+                {% if prediction.id %}
+                <p><strong>ID de la prédiction:</strong> {{ prediction.id }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recommandations basées sur le résultat -->
+        <div style="background: {% if prediction.prediction_value == 1 %}#fff3cd{% else %}#d1ecf1{% endif %}; padding: 1.5rem; border-radius: 10px; margin-top: 2rem;">
+            <h3 style="color: {% if prediction.prediction_value == 1 %}#856404{% else %}#0c5460{% endif %};">
+                💡 Recommandations
+            </h3>
+            {% if prediction.prediction_value == 1 %}
+            <ul style="line-height: 2; color: #856404;">
+                <li>Consultez un cardiologue dans les plus brefs délais</li>
+                <li>Surveillez votre tension artérielle régulièrement</li>
+                <li>Adoptez une alimentation équilibrée pauvre en sel et en graisses saturées</li>
+                <li>Pratiquez une activité physique régulière (30 min/jour recommandé)</li>
+                <li>Réduisez le stress et assurez un sommeil de qualité</li>
+                <li>Arrêtez le tabac si vous fumez</li>
+                <li>Limitez la consommation d'alcool</li>
+            </ul>
+            {% else %}
+            <ul style="line-height: 2; color: #0c5460;">
+                <li>Continuez à maintenir un mode de vie sain</li>
+                <li>Pratiquez une activité physique régulière</li>
+                <li>Maintenez une alimentation équilibrée</li>
+                <li>Effectuez des contrôles médicaux réguliers</li>
+                <li>Surveillez votre poids et votre IMC</li>
+                <li>Évitez le tabac et limitez l'alcool</li>
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <a href="{{ url_for('models3') }}" class="btn">Nouvelle Analyse</a>
+        <a href="{{ url_for('history_heart') }}" class="btn" style="background: #6c757d;">Voir l'Historique</a>
+    </div>
+</div>
+{% endblock %}

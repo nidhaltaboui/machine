@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Modèle 2 - Prédiction Diabète{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: #667eea;">🩺 Prédiction du Risque de Diabète</h1>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{{ url_for('dashboard') }}" class="btn" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <a href="{{ url_for('history') }}" class="btn" style="background: linear-gradient(135deg, #6c757d, #495057);">
+            <i class="fas fa-history"></i> Historique
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <form action="{{ url_for('predict') }}" method="POST">
+        <h2>📋 Informations Générales</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="Age">Âge (années):</label>
+                <input type="number" id="Age" name="Age" required min="18" max="120" value="50">
+            </div>
+            
+            <div class="form-group">
+                <label for="Sex">Sexe:</label>
+                <select id="Sex" name="Sex" required>
+                    <option value="0">Femme</option>
+                    <option value="1">Homme</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="BMI">IMC (Body Mass Index):</label>
+                <input type="number" step="0.1" id="BMI" name="BMI" required min="10" max="70" value="25.5">
+            </div>
+            
+            <div class="form-group">
+                <label for="Education">Niveau d'éducation (1-6):</label>
+                <select id="Education" name="Education" required>
+                    <option value="1">Niveau 1</option>
+                    <option value="2">Niveau 2</option>
+                    <option value="3">Niveau 3</option>
+                    <option value="4" selected>Niveau 4</option>
+                    <option value="5">Niveau 5</option>
+                    <option value="6">Niveau 6</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Income">Niveau de revenu (1-8):</label>
+                <select id="Income" name="Income" required>
+                    <option value="1">Niveau 1</option>
+                    <option value="2">Niveau 2</option>
+                    <option value="3">Niveau 3</option>
+                    <option value="4">Niveau 4</option>
+                    <option value="5" selected>Niveau 5</option>
+                    <option value="6">Niveau 6</option>
+                    <option value="7">Niveau 7</option>
+                    <option value="8">Niveau 8</option>
+                </select>
+            </div>
+        </div>
+        
+        <h2>🏥 Conditions Médicales</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="HighBP">Hypertension:</label>
+                <select id="HighBP" name="HighBP" required>
+                    <option value="0" selected>Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="HighChol">Cholestérol élevé:</label>
+                <select id="HighChol" name="HighChol" required>
+                    <option value="0" selected>Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="CholCheck">Vérification du cholestérol (5 ans):</label>
+                <select id="CholCheck" name="CholCheck" required>
+                    <option value="0">Non</option>
+                    <option value="1" selected>Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Stroke">Antécédent d'AVC:</label>
+                <select id="Stroke" name="Stroke" required>
+                    <option value="0" selected>Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="HeartDiseaseorAttack">Maladie cardiaque ou crise:</label>
+                <select id="HeartDiseaseorAttack" name="HeartDiseaseorAttack" required>
+                    <option value="0" selected>Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+        </div>
+        
+        <h2>💪 Style de Vie</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="Smoker">Fumeur:</label>
+                <select id="Smoker" name="Smoker" required>
+                    <option value="0" selected>Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="PhysActivity">Activité physique:</label>
+                <select id="PhysActivity" name="PhysActivity" required>
+                    <option value="0">Non</option>
+                    <option value="1" selected>Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Fruits">Consommation de fruits:</label>
+                <select id="Fruits" name="Fruits" required>
+                    <option value="0">Non</option>
+                    <option value="1" selected>Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="Veggies">Consommation de légumes:</label>
+                <select id="Veggies" name="Veggies" required>
+                    <option value="0">Non</option>
+                    <option value="1" selected>Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="HvyAlcoholConsump">Forte consommation d'alcool:</label>
+                <select id="HvyAlcoholConsump" name="HvyAlcoholConsump" required>
+                    <option value="0" selected>Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+        </div>
+        
+        <h2>🏥 Santé Générale</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="GenHlth">État de santé général (1-5):</label>
+                <select id="GenHlth" name="GenHlth" required>
+                    <option value="1">Excellent</option>
+                    <option value="2">Très bon</option>
+                    <option value="3" selected>Bon</option>
+                    <option value="4">Moyen</option>
+                    <option value="5">Mauvais</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="MentHlth">Santé mentale (jours/mois):</label>
+                <input type="number" id="MentHlth" name="MentHlth" required min="0" max="30" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label for="PhysHlth">Santé physique (jours/mois):</label>
+                <input type="number" id="PhysHlth" name="PhysHlth" required min="0" max="30" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label for="DiffWalk">Difficulté à marcher:</label>
+                <select id="DiffWalk" name="DiffWalk" required>
+                    <option value="0" selected>Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="AnyHealthcare">Couverture santé:</label>
+                <select id="AnyHealthcare" name="AnyHealthcare" required>
+                    <option value="0">Non</option>
+                    <option value="1" selected>Oui</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="NoDocbcCost">Pas de médecin (coût):</label>
+                <select id="NoDocbcCost" name="NoDocbcCost" required>
+                    <option value="0" selected>Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <button type="submit" class="btn" style="font-size: 1.2rem; padding: 1rem 3rem;">🔬 Analyser le Risque</button>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="margin-top: 2rem; text-align: center;">
+    <h3>📜 Historique des Prédictions</h3>
+    <a href="{{ url_for('history') }}" class="btn">Voir l'historique</a>
+</div>
+{% endblock %}

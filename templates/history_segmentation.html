@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Historique - Segmentation K-Prototypes{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: #667eea;">📜 Historique des Segmentations K-Prototypes</h1>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{{ url_for('models4') }}" class="btn">
+            <i class="fas fa-plus"></i> Nouvelle Analyse
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <h1 style="text-align: center; color: #667eea;">📊 Historique des Segmentations</h1>
+    
+    <!-- Statistiques -->
+    {% if stats %}
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 2rem 0;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.total }}</h3>
+            <p>Total d'Analyses</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.haut_risque }}</h3>
+            <p>Haut Risque</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.modere }}</h3>
+            <p>Risque Modéré</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.faible }}</h3>
+            <p>Faible Risque</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Tableau d'historique -->
+    {% if segmentations %}
+    <div style="overflow-x: auto; margin-top: 2rem;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>IMC</th>
+                    <th>Hypertension</th>
+                    <th>Cholestérol</th>
+                    <th>Fumeur</th>
+                    <th>Cluster</th>
+                    <th>Risque Diabète</th>
+                    <th>Score Risque</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for seg in segmentations %}
+                <tr>
+                    <td><strong>#{{ seg.id }}</strong></td>
+                    <td>{{ seg.date }}</td>
+                    <td>{{ "%.1f"|format(seg.BMI) }}</td>
+                    <td>{{ "Oui" if seg.HighBP == 1 else "Non" }}</td>
+                    <td>{{ "Oui" if seg.HighChol == 1 else "Non" }}</td>
+                    <td>{{ "Oui" if seg.Smoker == 1 else "Non" }}</td>
+                    <td>
+                        <span style="
+                            background-color: {{ seg.color }};
+                            color: white;
+                            padding: 0.4rem 1rem;
+                            border-radius: 20px;
+                            font-weight: 600;
+                            display: inline-block;
+                        ">
+                            {{ seg.cluster_name }}
+                        </span>
+                    </td>
+                    <td>
+                        <strong style="
+                            {% if seg.diabetes_risk > 20 %}
+                                color: #ef4444;
+                            {% elif seg.diabetes_risk > 10 %}
+                                color: #f59e0b;
+                            {% else %}
+                                color: #10b981;
+                            {% endif %}">
+                            {{ "%.1f"|format(seg.diabetes_risk) }}%
+                        </strong>
+                    </td>
+                    <td>{{ "%.1f"|format(seg.risk_score) }}</td>
+                    <td>
+                        <a href="#" onclick="showDetails({{ seg.id }})" 
+                           style="color: #667eea; text-decoration: none; font-weight: 600;">
+                            👁️ Voir
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: #999; padding: 3rem;">Aucune segmentation enregistrée pour le moment.</p>
+    {% endif %}
+    
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{{ url_for('models4') }}" class="btn">Nouvelle Analyse</a>
+    </div>
+</div>
+
+<!-- Modal pour afficher les détails -->
+<div id="detailsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 2rem; border-radius: 20px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="color: #667eea;">Détails de la Segmentation</h2>
+            <button onclick="closeDetails()" style="background: #ef4444; color: white; border: none; padding: 0.5rem 1rem; border-radius: 10px; cursor: pointer;">✕ Fermer</button>
+        </div>
+        <div id="detailsContent"></div>
+    </div>
+</div>
+
+<script>
+function showDetails(id) {
+    const segmentations = {{ segmentations|tojson }};
+    const seg = segmentations.find(s => s.id === id);
+    
+    if (seg) {
+        const content = `
+            <div style="display: grid; gap: 1rem;">
+                <div><strong>Date:</strong> ${seg.date}</div>
+                <div><strong>IMC:</strong> ${seg.BMI.toFixed(1)}</div>
+                <div><strong>Hypertension:</strong> ${seg.HighBP == 1 ? 'Oui' : 'Non'}</div>
+                <div><strong>Cholestérol élevé:</strong> ${seg.HighChol == 1 ? 'Oui' : 'Non'}</div>
+                <div><strong>Fumeur:</strong> ${seg.Smoker == 1 ? 'Oui' : 'Non'}</div>
+                <div><strong>Consommation excessive d'alcool:</strong> ${seg.HvyAlcoholConsump == 1 ? 'Oui' : 'Non'}</div>
+                <div><strong>Antécédents cardiaques:</strong> ${seg.HeartDiseaseorAttack == 1 ? 'Oui' : 'Non'}</div>
+                <div><strong>État de santé général:</strong> ${seg.GenHlth}/5</div>
+                <hr>
+                <div><strong>Cluster:</strong> <span style="background-color: ${seg.color}; color: white; padding: 0.3rem 0.8rem; border-radius: 15px;">${seg.cluster_name}</span></div>
+                <div><strong>Risque de diabète:</strong> <strong style="color: ${seg.color};">${seg.diabetes_risk.toFixed(1)}%</strong></div>
+                <div><strong>Score de risque:</strong> ${seg.risk_score.toFixed(1)}</div>
+            </div>
+        `;
+        document.getElementById('detailsContent').innerHTML = content;
+        document.getElementById('detailsModal').style.display = 'flex';
+    }
+}
+
+function closeDetails() {
+    document.getElementById('detailsModal').style.display = 'none';
+}
+
+// Fermer en cliquant en dehors
+document.getElementById('detailsModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeDetails();
+    }
+});
+</script>
+{% endblock %}
+

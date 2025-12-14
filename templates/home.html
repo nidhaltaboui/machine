@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Santé Plus{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1><i class="fas fa-heartbeat"></i> Bienvenue sur Santé Plus</h1>
+    <p>Votre plateforme de prédiction et d'analyse médicale intelligente</p>
+    <div class="hero-icons">
+        <i class="fas fa-stethoscope hero-icon"></i>
+        <i class="fas fa-brain hero-icon"></i>
+        <i class="fas fa-chart-line hero-icon"></i>
+    </div>
+</div>
+
+<!-- Section de présentation -->
+<div class="card" style="text-align: center; background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);">
+    <h2><i class="fas fa-info-circle"></i> Notre Mission</h2>
+    <p style="font-size: 1.2rem; color: #64748b; max-width: 800px; margin: 1rem auto;">
+        Utiliser l'intelligence artificielle pour détecter précocement les risques de diabète 
+        et aider les patients à prendre des décisions éclairées sur leur santé.
+    </p>
+</div>
+
+<!-- Statistiques -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin: 3rem 0;">
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem;">1000+</h3>
+        <p style="opacity: 0.9;">Analyses Effectuées</p>
+    </div>
+    
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+        <i class="fas fa-chart-line" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem;">95%</h3>
+        <p style="opacity: 0.9;">Précision du Modèle</p>
+    </div>
+    
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+        <i class="fas fa-clock" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem;">< 30s</h3>
+        <p style="opacity: 0.9;">Temps de Réponse</p>
+    </div>
+    
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white;">
+        <i class="fas fa-shield-alt" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem;">100%</h3>
+        <p style="opacity: 0.9;">Données Sécurisées</p>
+    </div>
+</div>
+
+<!-- Modèles disponibles -->
+<h2 style="text-align: center; color: var(--primary); margin: 3rem 0 2rem; font-size: 2rem;">
+    <i class="fas fa-brain"></i> Nos Modèles d'IA
+</h2>
+
+<div class="sections">
+    <div class="card" style="border-left: 5px solid #667eea;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem;">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0;">Modèle 1</h2>
+                <p style="color: #64748b; margin: 0;">Diagnostic Préliminaire</p>
+            </div>
+        </div>
+        <p>Diagnostic préliminaire basé sur l'intelligence artificielle pour une première évaluation rapide.</p>
+        <ul style="color: #64748b; margin: 1rem 0; line-height: 2;">
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Analyse rapide</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Résultats instantanés</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Interface simple</li>
+        </ul>
+        <a href="{{ url_for('models1') }}" class="btn">
+            <i class="fas fa-play"></i> Découvrir
+        </a>
+    </div>
+    
+    <div class="card" style="border-left: 5px solid #f093fb; position: relative;">
+        <span style="position: absolute; top: 20px; right: 20px; background: linear-gradient(135deg, #f093fb, #f5576c); color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">
+            <i class="fas fa-star"></i> Recommandé
+        </span>
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #f093fb, #f5576c); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem;">
+                <i class="fas fa-notes-medical"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0;">Modèle 2</h2>
+                <p style="color: #64748b; margin: 0;">Prédiction Diabète</p>
+            </div>
+        </div>
+        <p>Évaluation complète des risques de diabète avec analyse détaillée de 21 facteurs de santé.</p>
+        <ul style="color: #64748b; margin: 1rem 0; line-height: 2;">
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> 21 facteurs analysés</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Historique complet</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Statistiques détaillées</li>
+        </ul>
+        <a href="{{ url_for('models2') }}" class="btn">
+            <i class="fas fa-rocket"></i> Explorer
+        </a>
+    </div>
+    
+    <div class="card" style="border-left: 5px solid #4facfe;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4facfe, #00f2fe); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem;">
+                <i class="fas fa-pills"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0;">Modèle 3</h2>
+                <p style="color: #64748b; margin: 0;">Recommandations</p>
+            </div>
+        </div>
+        <p>Recommandations personnalisées de traitement basées sur votre profil de santé unique.</p>
+        <ul style="color: #64748b; margin: 1rem 0; line-height: 2;">
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Conseils personnalisés</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Plans de suivi</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Suggestions alimentaires</li>
+        </ul>
+        <a href="{{ url_for('models3') }}" class="btn">
+            <i class="fas fa-arrow-right"></i> Commencer
+        </a>
+    </div>
+
+    <div class="card" style="border-left: 5px solid #f093fb;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #f093fb, #f5576c); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem;">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0;">Modèle 4</h2>
+                <p style="color: #64748b; margin: 0;">Analyse Cardiaque</p>
+            </div>
+        </div>
+        <p>Évaluation des risques cardiovasculaires avec analyse des facteurs de risque d'infarctus.</p>
+        <ul style="color: #64748b; margin: 1rem 0; line-height: 2;">
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Risque cardiaque</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Pression artérielle</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Prévention infarctus</li>
+        </ul>
+        <a href="{{ url_for('models4') }}" class="btn">
+            <i class="fas fa-arrow-right"></i> Découvrir
+        </a>
+    </div>
+
+    <div class="card" style="border-left: 5px solid #4facfe;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4facfe, #00f2fe); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem;">
+                <i class="fas fa-lungs"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0;">Modèle 5</h2>
+                <p style="color: #64748b; margin: 0;">Santé Respiratoire</p>
+            </div>
+        </div>
+        <p>Détection des problèmes respiratoires avec analyse de l'asthme, BPCO et autres maladies pulmonaires.</p>
+        <ul style="color: #64748b; margin: 1rem 0; line-height: 2;">
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Fonction pulmonaire</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Détection asthme</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Impact tabagisme</li>
+        </ul>
+        <a href="{{ url_for('models5') }}" class="btn">
+            <i class="fas fa-arrow-right"></i> Découvrir
+        </a>
+    </div>
+
+    <div class="card" style="border-left: 5px solid #43e97b;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #43e97b, #38f9d7); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem;">
+                <i class="fas fa-dna"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0;">Modèle 6</h2>
+                <p style="color: #64748b; margin: 0;">Analyse Génétique</p>
+            </div>
+        </div>
+        <p>Évaluation des prédispositions génétiques aux maladies avec analyse des antécédents familiaux.</p>
+        <ul style="color: #64748b; margin: 1rem 0; line-height: 2;">
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Antécédents familiaux</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Prédispositions génétiques</li>
+            <li><i class="fas fa-check-circle" style="color: var(--success);"></i> Prévention personnalisée</li>
+        </ul>
+        <a href="{{ url_for('models6') }}" class="btn">
+            <i class="fas fa-arrow-right"></i> Découvrir
+        </a>
+    </div>
+</div>
+
+<!-- Comment ça marche -->
+<h2 style="text-align: center; color: var(--primary); margin: 4rem 0 2rem; font-size: 2rem;">
+    <i class="fas fa-question-circle"></i> Comment ça Marche ?
+</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+    <div style="text-align: center;">
+        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; margin: 0 auto 1rem; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);">
+            1
+        </div>
+        <h3 style="color: var(--primary);">Remplissez le Formulaire</h3>
+        <p style="color: #64748b;">Entrez vos informations de santé dans le formulaire sécurisé</p>
+    </div>
+    
+    <div style="text-align: center;">
+        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #f093fb, #f5576c); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; margin: 0 auto 1rem; box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);">
+            2
+        </div>
+        <h3 style="color: var(--primary);">Analyse IA</h3>
+        <p style="color: #64748b;">Notre IA analyse vos données en quelques secondes</p>
+    </div>
+    
+    <div style="text-align: center;">
+        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #4facfe, #00f2fe); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; margin: 0 auto 1rem; box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);">
+            3
+        </div>
+        <h3 style="color: var(--primary);">Recevez les Résultats</h3>
+        <p style="color: #64748b;">Obtenez un rapport détaillé avec des recommandations</p>
+    </div>
+    
+    <div style="text-align: center;">
+        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #43e97b, #38f9d7); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; margin: 0 auto 1rem; box-shadow: 0 10px 30px rgba(67, 233, 123, 0.3);">
+            4
+        </div>
+        <h3 style="color: var(--primary);">Suivez l'Évolution</h3>
+        <p style="color: #64748b;">Consultez votre historique et suivez vos progrès</p>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2.5rem; margin-bottom: 1rem; color: white;">Prêt à Commencer ?</h2>
+    <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.95;">
+        Faites votre première analyse de risque de diabète en moins de 3 minutes
+    </p>
+    <a href="{{ url_for('models2') }}" class="btn" style="background: white; color: var(--primary); font-size: 1.2rem; padding: 1.2rem 3rem;">
+        <i class="fas fa-arrow-right"></i> Commencer l'Analyse Maintenant
+    </a>
+</div>
+{% endblock %}

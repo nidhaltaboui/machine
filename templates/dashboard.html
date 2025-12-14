@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Modèle 2{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: #667eea;">
+        <i class="fas fa-chart-line"></i> Dashboard - Statistiques du Modèle 2
+    </h1>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{{ url_for('models2') }}" class="btn">
+            <i class="fas fa-plus"></i> Nouvelle Analyse
+        </a>
+        <a href="{{ url_for('history') }}" class="btn" style="background: linear-gradient(135deg, #6c757d, #495057);">
+            <i class="fas fa-list"></i> Historique
+        </a>
+    </div>
+</div>
+
+<!-- Statistiques globales -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center;">
+        <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: white;">{{ stats.total }}</h3>
+        <p style="opacity: 0.9; font-size: 1.1rem;">Total d'Analyses</p>
+    </div>
+    
+    <div class="card" style="background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%); color: white; text-align: center;">
+        <i class="fas fa-check-circle" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: white;">{{ stats.non_diabetic }}</h3>
+        <p style="opacity: 0.9; font-size: 1.1rem;">Non Diabétiques</p>
+    </div>
+    
+    <div class="card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; text-align: center;">
+        <i class="fas fa-exclamation-circle" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: white;">{{ stats.prediabetic }}</h3>
+        <p style="opacity: 0.9; font-size: 1.1rem;">Possibilité de Diabète</p>
+    </div>
+    
+    <div class="card" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; text-align: center;">
+        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: white;">{{ stats.diabetic }}</h3>
+        <p style="opacity: 0.9; font-size: 1.1rem;">Diabétiques Confirmés</p>
+    </div>
+    
+    <div class="card" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; text-align: center;">
+        <i class="fas fa-chart-pie" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+        <h3 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: white;">{{ stats.at_risk }}</h3>
+        <p style="opacity: 0.9; font-size: 1.1rem;">Total à Risque</p>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+    
+    <!-- Répartition par âge -->
+    <div class="card">
+        <h2><i class="fas fa-birthday-cake"></i> Répartition par Âge</h2>
+        <canvas id="ageChart" style="max-height: 300px;"></canvas>
+    </div>
+    
+    <!-- Répartition par sexe -->
+    <div class="card">
+        <h2><i class="fas fa-venus-mars"></i> Répartition par Sexe</h2>
+        <canvas id="genderChart" style="max-height: 300px;"></canvas>
+    </div>
+    
+    <!-- Répartition par IMC -->
+    <div class="card">
+        <h2><i class="fas fa-weight"></i> Répartition par IMC</h2>
+        <canvas id="bmiChart" style="max-height: 300px;"></canvas>
+    </div>
+    
+    <!-- Évolution dans le temps -->
+    <div class="card">
+        <h2><i class="fas fa-calendar-alt"></i> Évolution (30 derniers jours)</h2>
+        <canvas id="timelineChart" style="max-height: 300px;"></canvas>
+    </div>
+</div>
+
+<!-- Facteurs de risque -->
+{% if advanced_stats.risk_factors and stats.diabetic > 0 %}
+<div class="card" style="margin-bottom: 3rem;">
+    <h2><i class="fas fa-exclamation-circle"></i> Facteurs de Risque chez les Diabétiques</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 2rem;">
+        <div style="text-align: center;">
+            <div style="position: relative; width: 120px; height: 120px; margin: 0 auto;">
+                <svg style="transform: rotate(-90deg);" width="120" height="120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e0e0e0" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#ef4444" stroke-width="10" 
+                            stroke-dasharray="{{ ((advanced_stats.risk_factors.high_bp_pct or 0) / 100 * 314) }}, 314"/>
+                </svg>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: bold;">
+                    {{ (advanced_stats.risk_factors.high_bp_pct or 0)|round|int }}%
+                </div>
+            </div>
+            <p style="margin-top: 1rem; font-weight: 600;">Hypertension</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <div style="position: relative; width: 120px; height: 120px; margin: 0 auto;">
+                <svg style="transform: rotate(-90deg);" width="120" height="120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e0e0e0" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#f59e0b" stroke-width="10" 
+                            stroke-dasharray="{{ ((advanced_stats.risk_factors.high_chol_pct or 0) / 100 * 314) }}, 314"/>
+                </svg>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: bold;">
+                    {{ (advanced_stats.risk_factors.high_chol_pct or 0)|round|int }}%
+                </div>
+            </div>
+            <p style="margin-top: 1rem; font-weight: 600;">Cholestérol Élevé</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <div style="position: relative; width: 120px; height: 120px; margin: 0 auto;">
+                <svg style="transform: rotate(-90deg);" width="120" height="120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e0e0e0" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#8b5cf6" stroke-width="10" 
+                            stroke-dasharray="{{ ((advanced_stats.risk_factors.smoker_pct or 0) / 100 * 314) }}, 314"/>
+                </svg>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: bold;">
+                    {{ (advanced_stats.risk_factors.smoker_pct or 0)|round|int }}%
+                </div>
+            </div>
+            <p style="margin-top: 1rem; font-weight: 600;">Fumeurs</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <div style="position: relative; width: 120px; height: 120px; margin: 0 auto;">
+                <svg style="transform: rotate(-90deg);" width="120" height="120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e0e0e0" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#06b6d4" stroke-width="10" 
+                            stroke-dasharray="{{ ((advanced_stats.risk_factors.no_activity_pct or 0) / 100 * 314) }}, 314"/>
+                </svg>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: bold;">
+                    {{ (advanced_stats.risk_factors.no_activity_pct or 0)|round|int }}%
+                </div>
+            </div>
+            <p style="margin-top: 1rem; font-weight: 600;">Pas d'Activité Physique</p>
+        </div>
+    </div>
+    
+    <div style="margin-top: 3rem; padding: 2rem; background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)); border-radius: 15px;">
+        <h3><i class="fas fa-chart-bar"></i> Moyennes chez les Diabétiques</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 1rem;">
+            <div>
+                <p style="color: #64748b;">Âge moyen</p>
+                <p style="font-size: 2rem; font-weight: bold; color: #667eea;">{{ (advanced_stats.risk_factors.avg_age or 0)|round(1) }} ans</p>
+            </div>
+            <div>
+                <p style="color: #64748b;">IMC moyen</p>
+                <p style="font-size: 2rem; font-weight: bold; color: #667eea;">{{ (advanced_stats.risk_factors.avg_bmi or 0)|round(1) }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card" style="margin-bottom: 3rem; text-align: center; background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));">
+    <i class="fas fa-info-circle" style="font-size: 3rem; color: #667eea; margin-bottom: 1rem;"></i>
+    <h3>Aucune donnée sur les diabétiques</h3>
+    <p style="color: #64748b; margin-top: 1rem;">
+        Les statistiques des facteurs de risque s'afficheront dès qu'il y aura des cas diabétiques détectés.
+    </p>
+</div>
+{% endif %}
+
+<!-- Insights -->
+<div class="card" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));">
+    <h2><i class="fas fa-lightbulb"></i> Insights Clés</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+        <div style="padding: 1.5rem; background: white; border-radius: 10px; border-left: 4px solid #667eea;">
+            <h4 style="color: #667eea; margin-bottom: 0.5rem;">
+                <i class="fas fa-users"></i> Population Étudiée
+            </h4>
+            <p style="color: #64748b;">
+                {{ stats.total }} personnes analysées : 
+                {{ stats.non_diabetic }} non diabétiques ({{ (stats.non_diabetic / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%),
+                {{ stats.prediabetic }} avec possibilité ({{ stats.prediabetic_percentage }}%),
+                {{ stats.diabetic }} diabétiques confirmés ({{ stats.diabetic_percentage }}%)
+            </p>
+        </div>
+        
+        {% if advanced_stats.risk_factors and stats.diabetic > 0 %}
+        <div style="padding: 1.5rem; background: white; border-radius: 10px; border-left: 4px solid #f093fb;">
+            <h4 style="color: #f093fb; margin-bottom: 0.5rem;">
+                <i class="fas fa-exclamation-triangle"></i> Facteur Principal
+            </h4>
+            <p style="color: #64748b;">
+                L'hypertension est présente chez {{ (advanced_stats.risk_factors.high_bp_pct or 0)|round|int }}% des cas diabétiques
+            </p>
+        </div>
+        
+        <div style="padding: 1.5rem; background: white; border-radius: 10px; border-left: 4px solid #4facfe;">
+            <h4 style="color: #4facfe; margin-bottom: 0.5rem;">
+                <i class="fas fa-weight"></i> IMC Moyen
+            </h4>
+            <p style="color: #64748b;">
+                L'IMC moyen des diabétiques est de {{ (advanced_stats.risk_factors.avg_bmi or 0)|round(1) }}
+            </p>
+        </div>
+        {% else %}
+        <div style="padding: 1.5rem; background: white; border-radius: 10px; border-left: 4px solid #4facfe;">
+            <h4 style="color: #4facfe; margin-bottom: 0.5rem;">
+                <i class="fas fa-info-circle"></i> Pas de données diabétiques
+            </h4>
+            <p style="color: #64748b;">
+                Les statistiques détaillées s'afficheront dès qu'il y aura des cas diabétiques détectés
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Données pour les graphiques
+    const ageData = {{ advanced_stats.age_stats | tojson }};
+    const genderData = {{ advanced_stats.gender_stats | tojson }};
+    const bmiData = {{ advanced_stats.bmi_stats | tojson }};
+    const timelineData = {{ advanced_stats.timeline | tojson }};
+    
+    // Configuration des couleurs
+    const colors = {
+        primary: '#667eea',
+        secondary: '#764ba2',
+        danger: '#ef4444',
+        success: '#4ade80',
+        warning: '#f59e0b',
+        info: '#3b82f6'
+    };
+    
+    // Graphique par âge
+    if (ageData.length > 0) {
+        new Chart(document.getElementById('ageChart'), {
+            type: 'bar',
+            data: {
+                labels: ageData.map(d => d.age_group),
+                datasets: [
+                    {
+                        label: 'Non Diabétique',
+                        data: ageData.map(d => d.non_diabetic_count || 0),
+                        backgroundColor: '#4ade80',
+                    },
+                    {
+                        label: 'Possibilité',
+                        data: ageData.map(d => d.prediabetic_count || 0),
+                        backgroundColor: '#f59e0b',
+                    },
+                    {
+                        label: 'Diabétique',
+                        data: ageData.map(d => d.diabetic_count || 0),
+                        backgroundColor: '#ef4444',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    x: { stacked: true },
+                    y: { stacked: true, beginAtZero: true }
+                }
+            }
+        });
+    }
+    
+    // Graphique par sexe
+    if (genderData.length > 0) {
+        new Chart(document.getElementById('genderChart'), {
+            type: 'doughnut',
+            data: {
+                labels: genderData.map(d => d.gender),
+                datasets: [{
+                    data: genderData.map(d => d.total),
+                    backgroundColor: [colors.info, colors.secondary],
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'top' }
+                }
+            }
+        });
+    }
+    
+    // Graphique par IMC
+    if (bmiData.length > 0) {
+        new Chart(document.getElementById('bmiChart'), {
+            type: 'bar',
+            data: {
+                labels: bmiData.map(d => d.bmi_category),
+                datasets: [
+                    {
+                        label: 'Non Diabétique',
+                        data: bmiData.map(d => d.non_diabetic_count || 0),
+                        backgroundColor: '#4ade80',
+                    },
+                    {
+                        label: 'Possibilité',
+                        data: bmiData.map(d => d.prediabetic_count || 0),
+                        backgroundColor: '#f59e0b',
+                    },
+                    {
+                        label: 'Diabétique',
+                        data: bmiData.map(d => d.diabetic_count || 0),
+                        backgroundColor: '#ef4444',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    x: { stacked: true },
+                    y: { stacked: true, beginAtZero: true }
+                }
+            }
+        });
+    }
+    
+    // Graphique chronologique
+    if (timelineData.length > 0) {
+        new Chart(document.getElementById('timelineChart'), {
+            type: 'line',
+            data: {
+                labels: timelineData.map(d => d.day),
+                datasets: [
+                    {
+                        label: 'Non Diabétique',
+                        data: timelineData.map(d => d.non_diabetic_count || 0),
+                        borderColor: '#4ade80',
+                        backgroundColor: '#4ade8030',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Possibilité',
+                        data: timelineData.map(d => d.prediabetic_count || 0),
+                        borderColor: '#f59e0b',
+                        backgroundColor: '#f59e0b30',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Diabétique',
+                        data: timelineData.map(d => d.diabetic_count || 0),
+                        borderColor: '#ef4444',
+                        backgroundColor: '#ef444430',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

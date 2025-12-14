@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Historique{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: #667eea;">📜 Historique des Prédictions</h1>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{{ url_for('dashboard') }}" class="btn" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <a href="{{ url_for('models2') }}" class="btn">
+            <i class="fas fa-plus"></i> Nouvelle Analyse
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <h1 style="text-align: center; color: #667eea;">📜 Historique des Prédictions</h1>
+    
+    <!-- Statistiques -->
+    {% if stats %}
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 2rem 0;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.total }}</h3>
+            <p>Total d'Analyses</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.diabetic }}</h3>
+            <p>Diabétiques</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.non_diabetic }}</h3>
+            <p>Non Diabétiques</p>
+        </div>
+        <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); padding: 1.5rem; border-radius: 10px; text-align: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ stats.diabetic_percentage }}%</h3>
+            <p>Taux de Diabète</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Tableau d'historique -->
+    {% if predictions %}
+    <div style="overflow-x: auto; margin-top: 2rem;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Âge</th>
+                    <th>Sexe</th>
+                    <th>IMC</th>
+                    <th>Hypertension</th>
+                    <th>Cholestérol</th>
+                    <th>Résultat</th>
+                    <th>Risque</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions %}
+                <tr>
+                    <td><strong>#{{ pred.id }}</strong></td>
+                    <td>{{ pred.date }}</td>
+                    <td>{{ pred.data.Age }} ans</td>
+                    <td>{{ "Homme" if pred.data.Sex == 1 else "Femme" }}</td>
+                    <td>{{ pred.data.BMI }}</td>
+                    <td>{{ "Oui" if pred.data.HighBP == 1 else "Non" }}</td>
+                    <td>{{ "Oui" if pred.data.HighChol == 1 else "Non" }}</td>
+                    <td>
+                        <strong style="
+                            {% if pred.diabetes_status == 'Diabétique' %}
+                                color: #dc3545;
+                            {% elif pred.diabetes_status == 'Possibilité de Diabète' %}
+                                color: #f59e0b;
+                            {% else %}
+                                color: #28a745;
+                            {% endif %}">
+                            {{ pred.diabetes_status }}
+                        </strong>
+                    </td>
+                    <td><span class="status-badge status-{{ pred.status_color }}">{{ pred.risk_level }}</span></td>
+                    <td>
+                        <a href="{{ url_for('view_prediction', prediction_id=pred.id) }}" 
+                           style="color: #667eea; text-decoration: none; font-weight: 600;">
+                            👁️ Voir
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: #999; padding: 3rem;">Aucune prédiction enregistrée pour le moment.</p>
+    {% endif %}
+    
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{{ url_for('models2') }}" class="btn">Nouvelle Analyse</a>
+        <a href="{{ url_for('dashboard') }}" class="btn" style="background: linear-gradient(135deg, #f093fb, #f5576c); margin-left: 1rem;">
+            <i class="fas fa-chart-line"></i> Voir Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

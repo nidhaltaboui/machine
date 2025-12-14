@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Résultat - Prédiction{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="text-align: center; color: #667eea;">✅ Résultat de l'Analyse</h1>
+    
+    <div style="margin: 2rem 0; padding: 2rem; background: #f8f9fa; border-radius: 10px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="font-size: 2.5rem; 
+                {% if prediction.diabetes_status == 'Diabétique' %}
+                    color: #dc3545;
+                {% elif prediction.diabetes_status == 'Possibilité de Diabète' %}
+                    color: #f59e0b;
+                {% else %}
+                    color: #28a745;
+                {% endif %}">
+                {{ prediction.diabetes_status }}
+            </h2>
+            <p style="font-size: 1.2rem; color: #666; margin-top: 1rem;">
+                Valeur de prédiction: {{ prediction.prediction_value }}
+                {% if prediction.prediction_value == 0 %}
+                    (Niveau 0 - Aucun risque)
+                {% elif prediction.prediction_value == 1 %}
+                    (Niveau 1 - Risque modéré)
+                {% elif prediction.prediction_value == 2 %}
+                    (Niveau 2 - Risque élevé)
+                {% endif %}
+            </p>
+            <span class="status-badge status-{{ prediction.status_color }}">
+                Risque {{ prediction.risk_level }}
+            </span>
+        </div>
+        
+        <div style="background: white; padding: 2rem; border-radius: 10px; margin-top: 2rem;">
+            <h3>📊 Détails de l'Analyse:</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1rem;">
+                <div>
+                    <h4 style="color: #667eea;">Informations Générales</h4>
+                    <ul style="line-height: 2;">
+                        <li><strong>Âge:</strong> {{ prediction.data.Age }} ans</li>
+                        <li><strong>Sexe:</strong> {{ "Homme" if prediction.data.Sex == 1 else "Femme" }}</li>
+                        <li><strong>IMC:</strong> {{ prediction.data.BMI }}</li>
+                        <li><strong>Éducation:</strong> Niveau {{ prediction.data.Education }}</li>
+                        <li><strong>Revenu:</strong> Niveau {{ prediction.data.Income }}</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 style="color: #667eea;">Conditions Médicales</h4>
+                    <ul style="line-height: 2;">
+                        <li><strong>Hypertension:</strong> {{ "Oui" if prediction.data.HighBP == 1 else "Non" }}</li>
+                        <li><strong>Cholestérol élevé:</strong> {{ "Oui" if prediction.data.HighChol == 1 else "Non" }}</li>
+                        <li><strong>AVC:</strong> {{ "Oui" if prediction.data.Stroke == 1 else "Non" }}</li>
+                        <li><strong>Maladie cardiaque:</strong> {{ "Oui" if prediction.data.HeartDiseaseorAttack == 1 else "Non" }}</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 style="color: #667eea;">Style de Vie</h4>
+                    <ul style="line-height: 2;">
+                        <li><strong>Fumeur:</strong> {{ "Oui" if prediction.data.Smoker == 1 else "Non" }}</li>
+                        <li><strong>Activité physique:</strong> {{ "Oui" if prediction.data.PhysActivity == 1 else "Non" }}</li>
+                        <li><strong>Fruits:</strong> {{ "Oui" if prediction.data.Fruits == 1 else "Non" }}</li>
+                        <li><strong>Légumes:</strong> {{ "Oui" if prediction.data.Veggies == 1 else "Non" }}</li>
+                        <li><strong>Alcool:</strong> {{ "Oui" if prediction.data.HvyAlcoholConsump == 1 else "Non" }}</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e0e0e0;">
+                <h4 style="color: #667eea;">Santé Générale</h4>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1rem;">
+                    <div>
+                        <ul style="line-height: 2;">
+                            <li><strong>État général:</strong> 
+                                {% if prediction.data.GenHlth == 1 %}Excellent
+                                {% elif prediction.data.GenHlth == 2 %}Très bon
+                                {% elif prediction.data.GenHlth == 3 %}Bon
+                                {% elif prediction.data.GenHlth == 4 %}Moyen
+                                {% else %}Mauvais{% endif %}
+                            </li>
+                            <li><strong>Santé mentale:</strong> {{ prediction.data.MentHlth }} jours/mois</li>
+                            <li><strong>Santé physique:</strong> {{ prediction.data.PhysHlth }} jours/mois</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <ul style="line-height: 2;">
+                            <li><strong>Difficulté à marcher:</strong> {{ "Oui" if prediction.data.DiffWalk == 1 else "Non" }}</li>
+                            <li><strong>Couverture santé:</strong> {{ "Oui" if prediction.data.AnyHealthcare == 1 else "Non" }}</li>
+                            <li><strong>Pas de médecin (coût):</strong> {{ "Oui" if prediction.data.NoDocbcCost == 1 else "Non" }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid #e0e0e0;">
+                <p><strong>Date de l'analyse:</strong> {{ prediction.date }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <a href="{{ url_for('models2') }}" class="btn">Nouvelle Analyse</a>
+        <a href="{{ url_for('history') }}" class="btn" style="background: #6c757d;">Voir l'Historique</a>
+    </div>
+</div>
+{% endblock %}
